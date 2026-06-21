@@ -14,11 +14,8 @@ def create_vectorstore(documents,collection_name):  #here collection name means 
 
     try:
 
-        # Delete old DB
-        # if os.path.exists(DB_PATH):
-        #
-        #     shutil.rmtree(DB_PATH)
-
+        #Delete old DB
+        clear_all_collections()
         # Create fresh DB
         vectorstore = Chroma.from_documents(
 
@@ -37,4 +34,25 @@ def create_vectorstore(documents,collection_name):  #here collection name means 
 
         raise Exception(
             f"Vector DB creation failed: {str(e)}"
+        )
+
+
+
+
+
+from chromadb import PersistentClient
+
+
+def clear_all_collections():
+
+    client = PersistentClient(path=DB_PATH)
+
+    collections = client.list_collections()
+
+    for collection in collections:
+
+        print(f"Deleting: {collection.name}")
+
+        client.delete_collection(
+            name=collection.name
         )
