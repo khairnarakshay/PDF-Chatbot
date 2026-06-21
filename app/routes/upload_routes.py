@@ -1,16 +1,28 @@
-from fastapi import APIRouter, UploadFile, File
+from fastapi import APIRouter, UploadFile, File, Form
 import shutil
 import os
 
 from app.services.pdf_services import load_and_split_pdf
 from app.services.vector_store_services import create_vectorstore
+from app.services.pdf_security_service import PDFSecurityService
 
 router = APIRouter()
 
 os.makedirs("uploads", exist_ok=True)
 
-@router.post("/upload-pdf", response_model=dict)
-async def upload_pdf(file: UploadFile = File(...)):
+# @router.post("/upload-pdf", response_model=dict)
+from fastapi import (
+    APIRouter,
+    UploadFile,
+    File,
+    Form
+)
+
+@router.post("/upload-pdf")
+async def upload_pdf(
+    file: UploadFile = File(...),
+    password: str | None = Form(None)
+):
 
     try:
 
@@ -23,28 +35,69 @@ async def upload_pdf(file: UploadFile = File(...)):
 
         print("PDF SAVED")
 
-        # Process PDF
-        chunks = load_and_split_pdf(filepath)
+        # encrypted?
+        if PDFSecurityService.is_pdf_encrypted(
+            filepath
+        ):
 
-        print("CHUNKS CREATED:", len(chunks))
+            # no password supplied
+            if not password:
 
-        # Create vector DB
-        collection_name = file.filename
-        create_vectorstore(chunks, collection_name)
+                return {
 
-        print("VECTOR DB CREATED")
+                    "status": "102",
+
+                    "message":
+                    "PDF password required"
+                }
+
+            # decrypt
+            try:
+                filepath = (
+                    PDFSecurityService.decrypt_pdf(
+                        filepath,
+                        password
+                    )
+                )
+
+            except Exception:
+
+                return {
+                    "status": "103",
+                    "message": "Invalid PDF Password"
+                }
+
+        chunks = load_and_split_pdf(
+            filepath
+        )
+
+        create_vectorstore(
+            chunks,
+            file.filename
+        )
 
         return {
+
             "status": "100",
-            "message": "PDF Uploaded Successfully"
+
+            "message":
+            "PDF Uploaded Successfully"
         }
 
     except Exception as e:
 
-        print("ERROR:", e)
+        if (
+            "Invalid PDF password"
+            in str(e)
+         ):
+            return {
+                "status": "103",
+                "message":
+                "Invalid PDF password"
+            }
 
         return {
             "status": "101",
-            "message": "PDF Upload Failed",
+            "message": f"PDF Upload Failed,{str(e)}",
             "error": str(e)
         }

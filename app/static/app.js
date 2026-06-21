@@ -33,7 +33,7 @@ function addMessage(message, sender) {
 // Global variable tracking the filename
 let currentPdfName = "";
 
-async function uploadPDF() {
+async function uploadPDF(password = "") {
     console.log("Button click");
     try {
         const fileInput = document.getElementById("pdfFile");
@@ -47,6 +47,10 @@ async function uploadPDF() {
         const formData = new FormData();
         formData.append("file", file);
 
+         if (password) {
+        formData.append( "password", password )
+        }
+
         const response = await fetch("/upload-pdf", {
             method: "POST",
             body: formData
@@ -55,11 +59,33 @@ async function uploadPDF() {
         const data = await response.json();
         console.log("Upload response data:", data);
 
+        if (data.status == "102") {
+            const pwd = prompt( "Enter PDF Password" );
+            if (pwd) {
+                uploadPDF(pwd)
+            }
+         return
+        }
+
+        if (data.status == "103") {
+            const pwd = prompt( "Wrong Password. Try Again" )
+            if (pwd) {
+                uploadPDF(pwd)
+            }
+            return
+        }
+
+        alert(data.message)
+
+
+
         if (data.status == "100" || data.status == 100) {
             currentPdfName = file.name;
             console.log("CURRENT PDF SUCCESSFULLY SET TO:", currentPdfName);
             alert("PDF NAME = " + file.name);
-        } else {
+
+        }
+         else {
             alert(data.error || "Upload failed: Invalid status code received.");
         }
     } catch (error) {
