@@ -1,0 +1,19 @@
+/* Custom subtle scrollbar styling for the chat window */
+.chat-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chat-container::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+}
+
+/* Smooth input focus outline adjustment */
+#question:focus {
+    box-shadow: none;
+    border-color: #dee2e6;
+}
