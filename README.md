@@ -25,34 +25,27 @@ The application supports conversational memory, semantic search, and password-pr
 
 # 📸 Screenshots
 
-Example:
+## 🏠 Home Page
 
-```
-## Home Page
-
-<p align="center">
-  <img src="screenshots/home.png" width="45%">
-  <img src="screenshots/chat.png" width="45%">
-</p>
+![Home](app/screenshots/home.png)
 
 ---
 
-## Upload PDF
+## 💬 Conversation Example 1
 
-![Upload PDF](uploads/upload.png)
-
----
-
-## Chat Interface
-
-![Chat](uploads/chat.png)
+![Conversation 1](app/screenshots/conversation1.png)
 
 ---
 
-## Password Protected PDF
+## 💬 Conversation Example 2
 
-![Password](uploads/password.png)
-```
+![Conversation 2](app/screenshots/conversation2.png)
+
+---
+
+## 🔐 Password Protected PDF
+
+![Enter Password](app/screenshots/enter_password.png)
 
 ---
 
